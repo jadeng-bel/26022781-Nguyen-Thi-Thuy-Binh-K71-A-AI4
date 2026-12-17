@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UET.AI2010 — Interactive ML &amp; Deep Learning Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    header p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.75rem 2rem;
+      background: #131c31;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface); }
+    .tab-btn.active {
+      color: #0f172a;
+      background: var(--accent);
+    }
+    main { max-width: 1200px; margin: 1.5rem auto; padding: 0 1.5rem 3rem; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .card h2, .card h3 { margin-top: 0; font-size: 1.05rem; }
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+    .control-row label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .control-row label span.val { color: var(--accent); font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input[type="number"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.9rem;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+    }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); }
+    .kpi .value { font-size: 1.35rem; font-weight: 800; margin-top: 0.2rem; }
+    canvas {
+      width: 100%;
+      height: 260px;
+      background: #0b1220;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    pre {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      padding: 0.45rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .ql-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 68px);
+      gap: 6px;
+      margin: 1rem 0;
+    }
+    .ql-cell {
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      position: relative;
+    }
+    .ql-cell.goal { background: rgba(52, 211, 153, 0.2); border-color: var(--ok); color: var(--ok); }
+    .ql-cell.trap { background: rgba(248, 113, 113, 0.2); border-color: var(--danger); color: var(--danger); }
+    .ql-cell.path { box-shadow: inset 0 0 0 2px var(--accent); }
+    .ql-cell small { font-size: 0.65rem; color: var(--muted); font-weight: 500; }
+    .pixel-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 28px);
+      gap: 3px;
+      user-select: none;
+    }
+    .px-cell {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .fmap-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 34px);
+      gap: 3px;
+    }
+    .fmap-cell {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .pill-ok { color: var(--ok); font-weight: 700; }
+    .pill-bad { color: var(--danger); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>UET.AI2010 — Interactive ML &amp; Deep Learning Studio</h1>
+      <p>Sản phẩm hoàn thiện thực hành Tuần 7 / Buổi 8: Hồi quy, Phân loại, Phân cụm, Q-Learning, MLP &amp; Tích chập</p>
+    </div>
+    <span class="badge" id="dataset-badge">Đang tải dữ liệu...</span>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="tab-score">1. Dự báo Điểm thi (01–03)</button>
+    <button class="tab-btn" data-tab="tab-iris">2. Phân loại Iris (04–05)</button>
+    <button class="tab-btn" data-tab="tab-kmeans">3. Phân khúc Khách hàng (06)</button>
+    <button class="tab-btn" data-tab="tab-rl">4. Q-Learning 4×4 (07)</button>
+    <button class="tab-btn" data-tab="tab-nn">5. Neural Net &amp; Sobel Conv (08–14)</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: SCORE -->
+    <section id="tab-score" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Dự đoán Điểm &amp; Xác suất Đậu (`diem_thi.csv`)</h2>
+          <div class="control-row">
+            <label>Số giờ học/tuần <span class="val" id="v-gio">6.0</span></label>
+            <input type="range" id="in-gio" min="0.5" max="10" step="0.1" value="6.0" />
+          </div>
+          <div class="control-row">
+            <label>Số buổi vắng <span class="val" id="v-vang">1</span></label>
+            <input type="range" id="in-vang" min="0" max="6" step="1" value="1" />
+          </div>
+          <div class="control-row">
+            <label>Learning rate (Gradient Descent 1D) <span class="val" id="v-gdlr">0.01</span></label>
+            <input type="range" id="in-gdlr" min="0.002" max="0.03" step="0.002" value="0.01" />
+          </div>
+          <button class="primary" onclick="runScore()">Tính toán &amp; Vẽ biểu đồ</button>
+          <div class="kpi-grid" style="margin-top: 1rem;">
+            <div class="kpi"><div class="label">Điểm dự đoán (OLS)</div><div class="value" id="out-diem">--</div></div>
+            <div class="kpi"><div class="label">Xác suất Đậu (Logistic)</div><div class="value" id="out-prob">--</div></div>
+            <div class="kpi"><div class="label">RMSE / R²</div><div class="value" id="out-r2" style="font-size:1rem;">--</div></div>
+          </div>
+          <p id="out-ols-eq" style="color:var(--muted); font-size:0.85rem;"></p>
+        </div>
+
+        <div class="card">
+          <h3>Phân tán Dữ liệu &amp; Đường hồi quy 1D (Gradient Descent)</h3>
+          <canvas id="canvas-score" width="520" height="260"></canvas>
+          <h3 style="margin-top:1rem;">Đường cong hội tụ MSE Loss</h3>
+          <canvas id="canvas-score-loss" width="520" height="180" style="height:180px;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: IRIS -->
+    <section id="tab-iris" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Phân loại Hoa Iris (`iris.csv`)</h2>
+          <div class="grid-2" style="gap:0.75rem;">
+            <div class="control-row"><label>Dài đài</label><input type="number" id="iris-dd" value="5.9" step="0.1" /></div>
+            <div class="control-row"><label>Rộng đài</label><input type="number" id="iris-rd" value="3.0" step="0.1" /></div>
+            <div class="control-row"><label>Dài cánh</label><input type="number" id="iris-dc" value="4.2" step="0.1" /></div>
+            <div class="control-row"><label>Rộng cánh</label><input type="number" id="iris-rc" value="1.5" step="0.1" /></div>
+          </div>
+          <div class="control-row">
+            <label>Số láng giềng k (k-NN) <span class="val" id="v-k">5</span></label>
+            <input type="range" id="in-k" min="1" max="13" step="2" value="5" />
+          </div>
+          <div class="control-row">
+            <label>Độ sâu cây tối đa (Decision Tree) <span class="val" id="v-depth">3</span></label>
+            <input type="range" id="in-depth" min="1" max="6" step="1" value="3" />
+          </div>
+          <button class="primary" onclick="runIris()">Phân loại bằng k-NN &amp; Decision Tree</button>
+
+          <div class="kpi-grid" style="margin-top:1rem;">
+            <div class="kpi"><div class="label">k-NN Dự đoán</div><div class="value" id="out-knn-sp" style="font-size:1.15rem;">--</div></div>
+            <div class="kpi"><div class="label">k-NN Test Acc</div><div class="value" id="out-knn-acc">--</div></div>
+            <div class="kpi"><div class="label">Tree Dự đoán</div><div class="value" id="out-tree-sp" style="font-size:1.15rem;">--</div></div>
+            <div class="kpi"><div class="label">Tree Test Acc</div><div class="value" id="out-tree-acc">--</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Top-k Láng giềng gần nhất &amp; Luật Cây quyết định</h3>
+          <table>
+            <thead><tr><th>#</th><th>Khoảng cách</th><th>Loài</th><th>Đặc trưng</th></tr></thead>
+            <tbody id="iris-neighbors"></tbody>
+          </table>
+          <h3 style="margin-top:1rem;">Luật NẾU–THÌ (Decision Tree)</h3>
+          <pre id="iris-rules">Nhấn nút phân loại để xem cây luật...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KMEANS -->
+    <section id="tab-kmeans" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Phân khúc Khách hàng (`khach_hang.csv`)</h2>
+          <div class="control-row">
+            <label>Số cụm K <span class="val" id="v-kmk">3</span></label>
+            <input type="range" id="in-kmk" min="2" max="6" step="1" value="3" />
+          </div>
+          <div class="grid-2" style="gap:0.75rem;">
+            <div class="control-row"><label>Thu nhập KH mới</label><input type="number" id="km-inc" value="65" /></div>
+            <div class="control-row"><label>Điểm chi tiêu (1–100)</label><input type="number" id="km-spd" value="55" /></div>
+          </div>
+          <button class="primary" onclick="runKMeans()">Chạy K-Means &amp; Phân cụm</button>
+          <p id="km-summary" style="margin-top:0.85rem; font-size:0.9rem;"></p>
+          <table>
+            <thead><tr><th>Cụm</th><th>Tâm Thu nhập</th><th>Tâm Chi tiêu</th><th>Số lượng KH</th></tr></thead>
+            <tbody id="km-centroids"></tbody>
+          </table>
+          <h3 style="margin-top:1rem;">Phương pháp Elbow (WCSS theo K)</h3>
+          <canvas id="canvas-elbow" width="520" height="170" style="height:170px;"></canvas>
+        </div>
+
+        <div class="card">
+          <h3>Biểu đồ Phân cụm Khách hàng (Thu nhập vs Chi tiêu)</h3>
+          <canvas id="canvas-kmeans" width="540" height="420" style="height:420px;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Q-LEARNING -->
+    <section id="tab-rl" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Huấn luyện Agent Q-Learning trên lưới 4×4</h2>
+          <div class="control-row">
+            <label>Learning rate α <span class="val" id="v-alpha">0.5</span></label>
+            <input type="range" id="in-alpha" min="0.1" max="1.0" step="0.1" value="0.5" />
+          </div>
+          <div class="control-row">
+            <label>Discount factor γ <span class="val" id="v-gamma">0.9</span></label>
+            <input type="range" id="in-gamma" min="0.1" max="0.99" step="0.05" value="0.9" />
+          </div>
+          <div class="control-row">
+            <label>Exploration ε <span class="val" id="v-eps">0.2</span></label>
+            <input type="range" id="in-eps" min="0.05" max="0.8" step="0.05" value="0.2" />
+          </div>
+          <div class="control-row">
+            <label>Số Episodes <span class="val" id="v-ep">1500</span></label>
+            <input type="range" id="in-ep" min="100" max="4000" step="100" value="1500" />
+          </div>
+          <button class="primary" onclick="runQL()">Huấn luyện Agent</button>
+          <p id="ql-status" style="margin-top:0.85rem; font-size:0.9rem;"></p>
+        </div>
+
+        <div class="card">
+          <h3>Chính sách tối ưu &amp; Đường đi từ (0,0) → G(3,3)</h3>
+          <div class="ql-grid" id="ql-grid"></div>
+          <p style="font-size:0.84rem; color:var(--muted);">
+            Ô viền xanh: đường đi tối ưu từ (0,0). <strong>G</strong>: Đích (+10). <strong>X</strong>: Bẫy (-10).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: NN & SOBEL -->
+    <section id="tab-nn" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Perceptron vs MLP giải bài toán XOR (08–10)</h2>
+          <div class="control-row">
+            <label>Số nơ-ron lớp ẩn (MLP) <span class="val" id="v-hid">4</span></label>
+            <input type="range" id="in-hid" min="2" max="12" step="1" value="4" />
+          </div>
+          <div class="control-row">
+            <label>Epochs <span class="val" id="v-xep">3000</span></label>
+            <input type="range" id="in-xep" min="500" max="6000" step="500" value="3000" />
+          </div>
+          <button class="primary" onclick="runXOR()">Huấn luyện Perceptron &amp; MLP</button>
+          <div id="xor-results" style="margin-top:1rem;"></div>
+          <canvas id="canvas-xor-loss" width="520" height="190" style="height:190px; margin-top:0.75rem;"></canvas>
+        </div>
+
+        <div class="card">
+          <h2>Tích chập Sobel 3×3 &amp; Nhận diện chữ số 8×8 (12–13)</h2>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <select id="digit-select" onchange="loadDigitTemplate()"></select>
+            <button class="secondary" onclick="clearDigitGrid()">Xóa trắng</button>
+            <button class="primary" onclick="runSobel()">Nhận diện &amp; Lọc Sobel</button>
+          </div>
+          <div style="display:flex; gap:1.25rem; flex-wrap:wrap; align-items:flex-start;">
+            <div>
+              <div style="font-size:0.8rem; color:var(--muted); margin-bottom:0.35rem;">Ảnh 8×8 (Click để vẽ/tẩy)</div>
+              <div class="pixel-grid" id="pixel-grid"></div>
+            </div>
+            <div>
+              <div style="font-size:0.8rem; color:var(--muted); margin-bottom:0.35rem;">Bản đồ đặc trưng Sobel dọc (6×6)</div>
+              <div class="fmap-grid" id="fmap-grid"></div>
+            </div>
+          </div>
+          <div id="sobel-pred" style="margin-top:0.85rem; font-size:0.95rem;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CLUSTER_COLORS = ["#38bdf8", "#34d399", "#fbbf24", "#f472b6", "#a78bfa", "#fb7185"];
+    let currentGrid = Array.from({ length: 8 }, () => Array(8).fill(0));
+    let templates = {};
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    const bindRange = (id, labelId) => {
+      const el = document.getElementById(id);
+      const lbl = document.getElementById(labelId);
+      el.addEventListener("input", () => (lbl.textContent = el.value));
+    };
+    bindRange("in-gio", "v-gio");
+    bindRange("in-vang", "v-vang");
+    bindRange("in-gdlr", "v-gdlr");
+    bindRange("in-k", "v-k");
+    bindRange("in-depth", "v-depth");
+    bindRange("in-kmk", "v-kmk");
+    bindRange("in-alpha", "v-alpha");
+    bindRange("in-gamma", "v-gamma");
+    bindRange("in-eps", "v-eps");
+    bindRange("in-ep", "v-ep");
+    bindRange("in-hid", "v-hid");
+    bindRange("in-xep", "v-xep");
+
+    async function postJSON(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    function drawLineChart(canvasId, points, xKey, yKey, color = "#38bdf8", title = "") {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      if (!points.length) return;
+      const pad = 34;
+      const xs = points.map((p) => p[xKey]);
+      const ys = points.map((p) => p[yKey]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs) || 1;
+      const minY = Math.min(...ys), maxY = Math.max(...ys) || 1;
+      const sx = (v) => pad + ((v - minX) / (maxX - minX || 1)) * (W - 2 * pad);
+      const sy = (v) => H - pad - ((v - minY) / (maxY - minY || 1)) * (H - 2 * pad);
+
+      ctx.strokeStyle = "#334155";
+      ctx.beginPath();
+      ctx.moveTo(pad, pad); ctx.lineTo(pad, H - pad); ctx.lineTo(W - pad, H - pad);
+      ctx.stroke();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      points.forEach((p, idx) => {
+        const px = sx(p[xKey]), py = sy(p[yKey]);
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px sans-serif";
+      ctx.fillText(maxY.toFixed(2), 4, pad + 6);
+      ctx.fillText(minY.toFixed(2), 4, H - pad);
+      if (title) ctx.fillText(title, pad + 8, 16);
+    }
+
+    async function runScore() {
+      const data = await postJSON("/api/predict/score", {
+        gio_hoc: parseFloat(document.getElementById("in-gio").value),
+        so_buoi_vang: parseInt(document.getElementById("in-vang").value, 10),
+        gd_lr: parseFloat(document.getElementById("in-gdlr").value),
+        gd_epochs: 1500,
+      });
+      document.getElementById("out-diem").textContent = `${data.predicted_score} / 10`;
+      const probEl = document.getElementById("out-prob");
+      probEl.innerHTML = `${(data.pass_probability * 100).toFixed(1)}% <span class="${data.predicted_pass ? "pill-ok" : "pill-bad"}">(${data.predicted_pass ? "Đậu" : "Nguy cơ trượt"})</span>`;
+      document.getElementById("out-r2").textContent = `${data.ols_metrics.rmse} / ${data.ols_metrics.r2}`;
+      document.getElementById("out-ols-eq").textContent =
+        `Phương trình OLS: diem = ${data.ols_metrics.intercept} + (${data.ols_metrics.coef_gio_hoc})*gio_hoc + (${data.ols_metrics.coef_vang})*vang | Logistic Acc: ${data.logistic_accuracy}`;
+
+      // Scatter + GD 1D regression line
+      const canvas = document.getElementById("canvas-score");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height, pad = 34;
+      ctx.clearRect(0, 0, W, H);
+      const sx = (x) => pad + (x / 10) * (W - 2 * pad);
+      const sy = (y) => H - pad - (y / 10) * (H - 2 * pad);
+
+      ctx.strokeStyle = "#334155";
+      ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, H - pad); ctx.lineTo(W - pad, H - pad); ctx.stroke();
+
+      data.scatter.forEach((pt) => {
+        ctx.fillStyle = pt.dau ? "#34d399" : "#f87171";
+        ctx.beginPath();
+        ctx.arc(sx(pt.gio_hoc), sy(pt.diem), 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Regression line y = w*x + b
+      const w = data.gd_1d.w, b = data.gd_1d.b;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(sx(0), sy(Math.max(0, Math.min(10, b))));
+      ctx.lineTo(sx(9.5), sy(Math.max(0, Math.min(10, w * 9.5 + b))));
+      ctx.stroke();
+
+      // Highlight user input
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(sx(data.input.gio_hoc), sy(data.predicted_score), 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawLineChart("canvas-score-loss", data.gd_1d.loss_history, "epoch", "mse", "#818cf8", "MSE theo epoch");
+    }
+
+    async function runIris() {
+      const data = await postJSON("/api/predict/iris", {
+        dai_dai: parseFloat(document.getElementById("iris-dd").value),
+        rong_dai: parseFloat(document.getElementById("iris-rd").value),
+        dai_canh: parseFloat(document.getElementById("iris-dc").value),
+        rong_canh: parseFloat(document.getElementById("iris-rc").value),
+        k: parseInt(document.getElementById("in-k").value, 10),
+        max_depth: parseInt(document.getElementById("in-depth").value, 10),
+      });
+      document.getElementById("out-knn-sp").textContent = data.knn.predicted_species;
+      document.getElementById("out-knn-acc").textContent = data.knn.test_accuracy;
+      document.getElementById("out-tree-sp").textContent = data.decision_tree.predicted_species;
+      document.getElementById("out-tree-acc").textContent = data.decision_tree.test_accuracy;
+      document.getElementById("iris-rules").textContent = data.decision_tree.rules;
+      document.getElementById("iris-neighbors").innerHTML = data.knn.neighbors
+        .map((n, i) => `<tr><td>${i + 1}</td><td>${n.distance}</td><td><strong>${n.species}</strong></td><td>[${n.features.join(", ")}]</td></tr>`)
+        .join("");
+    }
+
+    async function runKMeans() {
+      const data = await postJSON("/api/cluster/customers", {
+        k: parseInt(document.getElementById("in-kmk").value, 10),
+        thu_nhap: parseFloat(document.getElementById("km-inc").value),
+        diem_chi_tieu: parseFloat(document.getElementById("km-spd").value),
+      });
+      document.getElementById("km-summary").innerHTML =
+        `Hội tụ sau <strong>${data.iterations}</strong> vòng lặp | Inertia (WCSS): <strong>${data.inertia}</strong>` +
+        (data.new_customer ? ` | Khách hàng mới thuộc <strong>Cụm ${data.new_customer.cluster}</strong>` : "");
+      document.getElementById("km-centroids").innerHTML = data.centroids
+        .map((c) => `<tr><td><span style="color:${CLUSTER_COLORS[c.cluster % CLUSTER_COLORS.length]};font-weight:700;">● Cụm ${c.cluster}</span></td><td>${c.thu_nhap}</td><td>${c.diem_chi_tieu}</td><td>${c.size}</td></tr>`)
+        .join("");
+
+      const canvas = document.getElementById("canvas-kmeans");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height, pad = 38;
+      ctx.clearRect(0, 0, W, H);
+      const sx = (v) => pad + ((v - 10) / 110) * (W - 2 * pad);
+      const sy = (v) => H - pad - (v / 105) * (H - 2 * pad);
+
+      ctx.strokeStyle = "#334155";
+      ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, H - pad); ctx.lineTo(W - pad, H - pad); ctx.stroke();
+
+      data.points.forEach((p) => {
+        ctx.fillStyle = CLUSTER_COLORS[p.cluster % CLUSTER_COLORS.length];
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath(); ctx.arc(sx(p.thu_nhap), sy(p.diem_chi_tieu), 4.2, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1.0;
+
+      data.centroids.forEach((c) => {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.fillStyle = CLUSTER_COLORS[c.cluster % CLUSTER_COLORS.length];
+        ctx.beginPath(); ctx.arc(sx(c.thu_nhap), sy(c.diem_chi_tieu), 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+
+      if (data.new_customer) {
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText("★", sx(data.new_customer.thu_nhap) - 7, sy(data.new_customer.diem_chi_tieu) + 6);
+      }
+
+      drawLineChart("canvas-elbow", data.elbow, "k", "inertia", "#fbbf24", "Elbow WCSS");
+    }
+
+    async function runQL() {
+      const data = await postJSON("/api/rl/qlearning", {
+        alpha: parseFloat(document.getElementById("in-alpha").value),
+        gamma: parseFloat(document.getElementById("in-gamma").value),
+        eps: parseFloat(document.getElementById("in-eps").value),
+        episodes: parseInt(document.getElementById("in-ep").value, 10),
+      });
+      const pathSet = new Set(data.optimal_path.map(([r, c]) => `${r},${c}`));
+      const gridEl = document.getElementById("ql-grid");
+      gridEl.innerHTML = "";
+      data.policy_grid.forEach((row, r) => {
+        row.forEach((sym, c) => {
+          const cell = document.createElement("div");
+          cell.className = "ql-cell";
+          if (sym === "G") cell.classList.add("goal");
+          if (sym === "X") cell.classList.add("trap");
+          if (pathSet.has(`${r},${c}`)) cell.classList.add("path");
+          const arrowMap = { "^": "↑", "v": "↓", "<": "←", ">": "→", "G": "G", "X": "X" };
+          cell.innerHTML = `<span>${arrowMap[sym] || sym}</span><small>(${r},${c})</small>`;
+          gridEl.appendChild(cell);
+        });
+      });
+      document.getElementById("ql-status").innerHTML = data.reached_goal
+        ? `<span class="pill-ok">✓ Agent đi tới đích sau ${data.optimal_path.length - 1} bước:</span> ${data.optimal_path.map(([r, c]) => `(${r},${c})`).join(" → ")}`
+        : `<span class="pill-bad">Chưa tới đích (thử tăng Episodes hoặc chỉnh α, γ).</span>`;
+    }
+
+    async function runXOR() {
+      const data = await postJSON("/api/nn/xor", {
+        hidden_dim: parseInt(document.getElementById("in-hid").value, 10),
+        lr: 1.0,
+        epochs: parseInt(document.getElementById("in-xep").value, 10),
+      });
+      const p = data.perceptron;
+      const m = data.mlp_xor;
+      document.getElementById("xor-results").innerHTML = `
+        <table>
+          <thead><tr><th>Mô hình / Cổng</th><th>Accuracy</th><th>Dự đoán (00,01,10,11)</th></tr></thead>
+          <tbody>
+            <tr><td>Perceptron AND</td><td>${p.AND.accuracy}</td><td>[${p.AND.predictions.join(", ")}]</td></tr>
+            <tr><td>Perceptron OR</td><td>${p.OR.accuracy}</td><td>[${p.OR.predictions.join(", ")}]</td></tr>
+            <tr><td>Perceptron XOR</td><td class="pill-bad">${p.XOR.accuracy}</td><td>[${p.XOR.predictions.join(", ")}] (Thất bại tuyến tính)</td></tr>
+            <tr><td><strong>MLP (${m.hidden_dim} ẩn) XOR</strong></td><td class="pill-ok">${m.accuracy}</td><td>[${m.probabilities.join(", ")}]</td></tr>
+          </tbody>
+        </table>`;
+      drawLineChart("canvas-xor-loss", m.loss_history, "epoch", "loss", "#34d399", "MLP XOR Loss");
+    }
+
+    function renderPixelGrid() {
+      const container = document.getElementById("pixel-grid");
+      container.innerHTML = "";
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const val = currentGrid[r][c];
+          const cell = document.createElement("div");
+          cell.className = "px-cell";
+          const shade = Math.round((val / 15) * 255);
+          cell.style.background = `rgb(${shade}, ${shade}, ${shade})`;
+          cell.onclick = () => {
+            currentGrid[r][c] = currentGrid[r][c] > 0 ? 0 : 15;
+            renderPixelGrid();
+          };
+          container.appendChild(cell);
+        }
+      }
+    }
+
+    function loadDigitTemplate() {
+      const d = document.getElementById("digit-select").value;
+      if (templates[d]) {
+        currentGrid = templates[d].map((row) => [...row]);
+        renderPixelGrid();
+        runSobel();
+      }
+    }
+
+    function clearDigitGrid() {
+      currentGrid = Array.from({ length: 8 }, () => Array(8).fill(0));
+      renderPixelGrid();
+    }
+
+    async function runSobel() {
+      const data = await postJSON("/api/nn/sobel", { grid: currentGrid });
+      const fmap = document.getElementById("fmap-grid");
+      fmap.innerHTML = "";
+      data.sobel_vertical.forEach((row) => {
+        row.forEach((val) => {
+          const cell = document.createElement("div");
+          cell.className = "fmap-cell";
+          const norm = Math.min(1, Math.abs(val) / 45);
+          cell.style.background = val >= 0
+            ? `rgba(56, 189, 248, ${0.15 + norm * 0.75})`
+            : `rgba(248, 113, 113, ${0.15 + norm * 0.75})`;
+          cell.textContent = Math.round(val);
+          fmap.appendChild(cell);
+        });
+      });
+      document.getElementById("sobel-pred").innerHTML =
+        `Dự đoán chữ số: <strong style="color:var(--ok);font-size:1.2rem;">${data.predicted_digit}</strong> ` +
+        `(Độ tin cậy: ${(data.confidence * 100).toFixed(1)}%) — Top 3: ` +
+        data.top3.map((t) => `${t.digit} (${(t.probability * 100).toFixed(0)}%)`).join(", ");
+    }
+
+    async function init() {
+      const res = await fetch("/api/overview");
+      const info = await res.json();
+      document.getElementById("dataset-badge").textContent =
+        `diem_thi: ${info.datasets.diem_thi.rows} | khach_hang: ${info.datasets.khach_hang.rows} | iris: ${info.datasets.iris.rows}`;
+      templates = info.digit_templates;
+      const sel = document.getElementById("digit-select");
+      Object.keys(templates).forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = `Mẫu số ${d}`;
+        if (d === "3") opt.selected = true;
+        sel.appendChild(opt);
+      });
+      loadDigitTemplate();
+      runScore();
+      runIris();
+      runKMeans();
+      runQL();
+      runXOR();
+    }
+
+    init();
+  </script>
+</body>
+</html>
